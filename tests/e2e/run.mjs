@@ -77,8 +77,10 @@ await step('Last Hour chip applies YouTube\'s own upload-date filter', async () 
   assert.equal(new globalThis.URL(page.url()).searchParams.get('sp'), 'EgIIAQ==');
   await settle();
   assert.equal(await page.getAttribute('.cc-date:has-text("Last Hour")', 'aria-pressed'), 'true');
+  assert.equal(await page.getAttribute('.cc-sort', 'aria-pressed'), 'true', 'Newest First stays on after picking a date');
   await page.goto(URL);
   await settle();
+  assert.equal(await page.getAttribute('.cc-sort', 'aria-pressed'), 'false', 'a later page starts from the setting again');
 });
 
 await step('hover buttons use the page\'s own menu, out of sight', async () => {

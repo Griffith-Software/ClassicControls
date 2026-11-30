@@ -22,6 +22,19 @@
   let sorted = false;
   let lastDefault = null;
   let toolbar = null;
+  let carried = false;
+  const CARRY_KEY = 'classicControls.newestFirstCarry';
+
+  // True once if the page before this one had Newest First on and was left by a date chip.
+  function takeCarry() {
+    try {
+      const v = sessionStorage.getItem(CARRY_KEY) === '1';
+      sessionStorage.removeItem(CARRY_KEY);
+      return v;
+    } catch (e) {
+      return false;
+    }
+  }
 
   function anchors() {
     return ctx.rules.anchors;
@@ -38,6 +51,12 @@
     const url = new URL(location.href);
     if (next) url.searchParams.set('sp', next);
     else url.searchParams.delete('sp');
+    // Picking a date loads a new page, so remember for that one load that Newest First was on.
+    try {
+      if (sorted) sessionStorage.setItem(CARRY_KEY, '1');
+    } catch (e) {
+      // Storage can be blocked; Newest First then just starts from the setting.
+    }
     location.assign(url.toString());
   }
 
@@ -88,12 +107,17 @@
     const search = results.closest('ytd-search') || document;
     const after = CC.q(search, anchors().toolbarAfter);
     if (!toolbar) toolbar = buildToolbar();
+    let moved = false;
     if (after && after.parentNode) {
-      if (after.nextElementSibling !== toolbar) after.insertAdjacentElement('afterend', toolbar);
+      if (after.nextElementSibling !== toolbar) { after.insertAdjacentElement('afterend', toolbar); moved = true; }
     } else {
       const list = results.parentElement;
-      if (list && list.parentNode && list.previousElementSibling !== toolbar) list.parentNode.insertBefore(toolbar, list);
+      if (list && list.parentNode && list.previousElementSibling !== toolbar) { list.parentNode.insertBefore(toolbar, list); moved = true; }
     }
+    // Adding the toolbar pushes the results down. YouTube's inline player (for example an ad
+    // that starts playing on its own) keeps the place it was given before that and would sit
+    // over the toolbar, so tell the page its layout changed and YouTube places it again.
+    if (moved) window.dispatchEvent(new Event('resize'));
     const date = CC.sp.getUploadDate(currentSp());
     toolbar.querySelector('.cc-sort').setAttribute('aria-pressed', String(sorted));
     toolbar.querySelectorAll('.cc-date').forEach((b) => {
@@ -154,7 +178,8 @@
     if (!ctx) return;
     const def = ctx.settings().newestFirstDefault;
     if (def !== lastDefault) {
-      sorted = def;
+      sorted = def || carried;
+      carried = false;
       lastDefault = def;
     }
     if (!placeToolbar()) return;
@@ -169,6 +194,7 @@
     start(c) {
       ctx = c;
       lastDefault = null;
+      carried = takeCarry();
     },
     stop() {
       unsort();
