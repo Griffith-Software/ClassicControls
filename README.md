@@ -10,7 +10,7 @@ Classic Controls brings back YouTube desktop controls that YouTube removed in 20
 
 Each fix has its own switch in the toolbar popup. Turning one off removes its changes straight away, without reloading the page.
 
-Install: TODO(owner): add the Chrome Web Store link once the listing is live.
+Install: [Classic Controls on the Chrome Web Store](https://chromewebstore.google.com/detail/classic-controls/cchaiahipbebmgnfmphgclpogofhdnkf).
 
 ## When YouTube Changes a Page
 
