@@ -175,10 +175,11 @@ async function checkHover(page, cardSel, where) {
   return { ok: true, detail: `buttons appeared on ${n} cards on ${where}` };
 }
 
-// Ages of the top-level results in the order they are shown.
+// Ages of the top-level results in the order they are shown. Videos inside YouTube's own shelves
+// ("Most relevant", "People also watched") aren't part of the sorted list, so they are left out.
 async function shownAges(page, itemSel) {
   const texts = await page.evaluate((sel) => Array.from(document.querySelectorAll(sel))
-    .filter((el) => el.getClientRects().length && !el.closest('ytd-shelf-renderer, ytd-reel-shelf-renderer, ytd-horizontal-card-list-renderer, grid-shelf-view-model'))
+    .filter((el) => el.getClientRects().length && !el.closest('ytd-shelf-renderer, ytd-rich-shelf-renderer, ytd-reel-shelf-renderer, ytd-horizontal-card-list-renderer, grid-shelf-view-model'))
     .map((el) => ({ top: el.getBoundingClientRect().top, left: el.getBoundingClientRect().left, texts: Array.from(el.querySelectorAll('#metadata-line span, [class*="ContentMetadataViewModelMetadataText"], #metadata span')).flatMap((s) => [s.getAttribute('aria-label') || '', s.textContent]) }))
     .sort((a, b) => a.top - b.top || a.left - b.left), itemSel);
   return texts.map((t) => ({ ...t, age: time.ageFromTexts(t.texts).age }));
@@ -322,6 +323,15 @@ async function signedInRun(context, worker) {
     const known = ages.filter((a) => a.age != null).length;
     const ok = listOn > 0 && lefts.size === 1 && known >= 3 && sorted;
     record('subsList', 'list view in time order', ok, ok ? `${ages.length} rows, one per line, newest first` : `list attribute: ${listOn > 0}, columns: ${lefts.size}, times read: ${known}, in order: ${sorted}`, ok ? {} : await evidence(page, 'ytd-browse[page-subtype="subscriptions"] ytd-rich-grid-renderer'));
+
+    // The list must not stretch YouTube's Shorts row (it once made each Short taller than the screen).
+    const shorts = await page.evaluate(() => Array.from(document.querySelectorAll('ytd-browse[page-subtype="subscriptions"] ytd-rich-shelf-renderer[is-shorts] ytd-rich-item-renderer'))
+      .map((el) => el.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ top: Math.round(r.top), height: Math.round(r.height) })));
+    if (shorts.length > 1) {
+      const tallest = Math.max(...shorts.map((r) => r.height));
+      const fine = shorts[0].top === shorts[1].top && tallest < 900;
+      record('subsList', 'Shorts row keeps its layout', fine, `${shorts.length} Shorts, side by side: ${shorts[0].top === shorts[1].top}, tallest ${tallest}px`, fine ? {} : await evidence(page, 'ytd-rich-shelf-renderer[is-shorts]'));
+    }
   }
   for (const fixId of ['hoverButtons', 'subsList']) {
     const state = await fixState(worker, fixId);

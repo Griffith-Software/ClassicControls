@@ -29,6 +29,38 @@ function card([id, title, label, short]) {
   </ytd-video-renderer>`;
 }
 
+// A stand-in for the Subscriptions feed: a grid of videos with YouTube's "Most relevant" and
+// Shorts shelves in the middle of it.
+export function subsPage() {
+  const item = ([id, title, , short]) => `
+    <ytd-rich-item-renderer data-id="${id}"><yt-lockup-view-model><div>
+      <a class="ytLockupViewModelContentImage" href="/watch?v=${id}"></a>
+      <div class="ytLockupViewModelMetadata"><h3>${title}</h3>
+        <span class="ytContentMetadataViewModelMetadataText">1K</span>
+        <span class="ytContentMetadataViewModelMetadataText">${short}</span></div>
+    </div></yt-lockup-view-model></ytd-rich-item-renderer>`;
+  const short = (n) => `<ytd-rich-item-renderer data-short="${n}"><ytm-shorts-lockup-view-model><a href="/shorts/s${n}"></a></ytm-shorts-lockup-view-model></ytd-rich-item-renderer>`;
+  const shelf = (attr, inner) => `<ytd-rich-section-renderer><div id="content"><ytd-rich-shelf-renderer ${attr}><div id="contents">${inner}</div></ytd-rich-shelf-renderer></div></ytd-rich-section-renderer>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Subscriptions - YouTube</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; }
+  ytd-rich-grid-renderer, ytd-rich-section-renderer, ytd-rich-shelf-renderer, ytd-rich-item-renderer, yt-lockup-view-model { display: block; }
+  ytd-rich-section-renderer { width: 100%; }
+  #contents { display: flex; flex-wrap: wrap; }
+  ytd-rich-item-renderer { width: 30%; margin: 0 1% 20px; }
+  [is-shorts] ytd-rich-item-renderer { width: 18%; margin: 0 1% 20px; }
+  .ytLockupViewModelContentImage { display: block; aspect-ratio: 16 / 9; background: #888; }
+  ytm-shorts-lockup-view-model a { display: block; aspect-ratio: 9 / 16; background: #666; }
+</style></head>
+<body><ytd-app><ytd-page-manager><ytd-browse page-subtype="subscriptions"><ytd-rich-grid-renderer><div id="contents">
+  ${VIDEOS.slice(0, 2).map(item).join('')}
+  ${shelf('', item(['m1', 'Relevant video', '', '1d ago']) + item(['m2', 'Relevant video 2', '', '10h ago']))}
+  ${shelf('is-shorts', [1, 2, 3, 4, 5].map(short).join(''))}
+  ${VIDEOS.slice(2).map(item).join('')}
+  <ytd-continuation-item-renderer>Loading…</ytd-continuation-item-renderer>
+</div></ytd-rich-grid-renderer></ytd-browse></ytd-page-manager></ytd-app></body></html>`;
+}
+
 export function searchPage({ broken = false } = {}) {
   const items = VIDEOS.map(card).join('\n');
   const results = broken

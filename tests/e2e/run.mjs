@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { launch, tabStates, setSettings } from '../lib/launch.mjs';
-import { searchPage } from './fixture.mjs';
+import { searchPage, subsPage } from './fixture.mjs';
 
 const KEY = 'software.griffith.classiccontrols.settings';
 const DEFAULTS = { fixes: { hoverButtons: true, newestFirst: true, subsList: true }, hideShorts: false, newestFirstDefault: false };
@@ -32,7 +32,7 @@ context.on('request', (req) => {
   if (!u.startsWith('https://www.youtube.com/') && !u.startsWith('chrome-extension://') && !u.startsWith('data:') && !u.startsWith('blob:')) outside.push(u);
 });
 await context.route('https://www.youtube.com/**', (route) => {
-  route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: searchPage({ broken }) });
+  route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: route.request().url().includes('/feed/subscriptions') ? subsPage() : searchPage({ broken }) });
 });
 
 const page = await context.newPage();
@@ -159,6 +159,26 @@ await step('message clears by itself when the anchors return', async () => {
   const s = await states();
   assert.equal(s.newestFirst, 'working');
   assert.equal(await badge(), '');
+});
+
+await step('Subscriptions list view: one video per row, newest first, Shorts row left as it is', async () => {
+  await page.goto('https://www.youtube.com/feed/subscriptions');
+  await settle();
+  const seen = await page.evaluate(() => {
+    const box = (el) => { const r = el.getBoundingClientRect(); return { id: el.dataset.id, top: r.top, left: r.left, height: r.height }; };
+    return {
+      videos: Array.from(document.querySelectorAll('ytd-rich-item-renderer[data-id^="a"]')).map(box).sort((a, b) => a.top - b.top),
+      shorts: Array.from(document.querySelectorAll('[data-short]')).map(box)
+    };
+  });
+  assert.deepEqual(seen.videos.map((v) => v.id), ['a2', 'a4', 'a3', 'a1', 'a5']);
+  assert.equal(new Set(seen.videos.map((v) => v.left)).size, 1, 'one column');
+  assert.equal(new Set(seen.videos.map((v) => v.top)).size, 5, 'one video per row');
+  assert.equal(new Set(seen.shorts.map((s) => s.top)).size, 1, 'Shorts stay side by side');
+  assert.ok(Math.max(...seen.shorts.map((s) => s.height)) < 600, 'Shorts keep their size');
+  assert.equal((await states()).subsList, 'working');
+  await page.goto(URL);
+  await settle();
 });
 
 await step('settings export then import restores everything', async () => {

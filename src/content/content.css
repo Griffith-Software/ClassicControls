@@ -163,7 +163,9 @@ html[dark] .cc-toolbar {
 }
 
 /* ---------- Subscriptions list view ---------- */
-ytd-rich-grid-renderer[data-cc-list] #contents {
+/* YouTube's Shorts row keeps its own layout: stretched to full-width rows, each Short would be
+   taller than the screen. */
+ytd-rich-grid-renderer[data-cc-list] #contents:not(ytd-rich-shelf-renderer[is-shorts] *) {
   flex-direction: column !important;
   flex-wrap: nowrap !important;
   align-items: stretch !important;
@@ -174,7 +176,7 @@ ytd-rich-grid-renderer[data-cc-list] #contents {
 ytd-rich-grid-renderer[data-cc-list] [data-cc-flat] {
   display: contents !important;
 }
-ytd-rich-grid-renderer[data-cc-list] ytd-rich-item-renderer {
+ytd-rich-grid-renderer[data-cc-list] ytd-rich-item-renderer:not(ytd-rich-shelf-renderer[is-shorts] *) {
   width: auto !important;
   max-width: none !important;
   margin: 0 16px 16px !important;
