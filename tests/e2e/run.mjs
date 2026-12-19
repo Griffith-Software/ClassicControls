@@ -144,11 +144,11 @@ await step('popup shows the YouTube Changed This Page message', async () => {
   assert.match(text, /The Newest First control can't be added right now because YouTube changed how this page is built\./);
   assert.match(text, /usually spotted quickly/);
   assert.equal(await fix.locator('a').first().getAttribute('href'), 'https://github.com/Griffith-Software/ClassicControls/issues?q=label%3Ayoutube-change');
-  assert.equal(await fix.locator('a').nth(1).getAttribute('href'), 'https://griffith.software/feedback.html');
+  assert.equal(await fix.locator('a').nth(1).getAttribute('href'), 'https://griffith.software/feedback');
   assert.equal(await popup.locator('.fix[data-fix="hoverButtons"] .status-text').innerText(), 'Working');
   assert.equal(await popup.locator('.fix[data-fix="hoverButtons"] .notice').isVisible(), false);
   assert.equal(await popup.locator('.fix[data-fix="subsList"] .status').isVisible(), false);
-  assert.match(await popup.locator('#about-line').textContent(), /^Classic Controls · by Griffith Software · 1\.0\.0 · © 2026 Griffith Software · Apache 2\.0 with Commons Clause · https:\/\/griffith\.software$/);
+  assert.match(await popup.locator('#about-line').textContent(), /^Classic Controls · by Griffith Software · 1\.0\.1 · © 2026 Griffith Software · Apache 2\.0 with Commons Clause · https:\/\/griffith\.software$/);
   await popup.close();
 });
 
@@ -191,7 +191,7 @@ await step('settings export then import restores everything', async () => {
   const file = await download.path();
   const data = JSON.parse(await readFile(file, 'utf8'));
   assert.equal(data.generator, 'Classic Controls by Griffith Software');
-  assert.equal(data.appVersion, '1.0.0');
+  assert.equal(data.appVersion, '1.0.1');
   assert.equal(data.schemaVersion, 1);
   await setSettings(worker, DEFAULTS);
   await opts.setInputFiles('#import-file', file);

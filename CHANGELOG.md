@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 (2026-12-18)
+
+- Subscriptions list view: YouTube's Shorts row keeps its normal size. With Hide Shorts off, the list view stretched each Short to the full width of the feed.
+- The popup's "Report What You're Seeing" link and the extension's homepage link use the current griffith.software addresses.
+- Scheduled YouTube test: the Subscriptions check skips YouTube's own shelves, such as "Most relevant", and checks that the Shorts row keeps its size.
+
 ## 1.0.0 (2026-11-17)
 
 First release.

@@ -18,7 +18,7 @@ test('manifest identity, permissions and marks', async () => {
   assert.doesNotMatch(m.name, /youtube/i);
   assert.equal(m.version, pkg.version);
   assert.equal(m.author, 'Griffith Software');
-  assert.equal(m.homepage_url, 'https://griffith.software/classic-controls.html');
+  assert.equal(m.homepage_url, 'https://griffith.software/classic-controls');
   assert.deepEqual(m.permissions, ['storage']);
   assert.deepEqual(m.host_permissions, ['https://www.youtube.com/*']);
   assert.equal(m.web_accessible_resources, undefined);

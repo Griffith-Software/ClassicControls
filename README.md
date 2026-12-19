@@ -1,6 +1,6 @@
 # Classic Controls
 
-**by Griffith Software** · Version 1.0.0 · Chrome extension
+**by Griffith Software** · Version 1.0.1 · Chrome extension
 
 Classic Controls brings back YouTube desktop controls that YouTube removed in 2026:
 
@@ -71,7 +71,7 @@ npx playwright install chromium
 npm test                 # unit tests
 npm run e2e              # browser test against stand-in pages
 npm run canary           # live YouTube test, signed out
-npm run package          # release/v1.0.0/chrome/ClassicControls_v1.0.0_chrome.zip
+npm run package          # release/v1.0.1/chrome/ClassicControls_v1.0.1_chrome.zip
 npm run store-art        # store icon, promo tile and screenshots (live YouTube, signed out)
 ```
 
@@ -83,7 +83,7 @@ To try it in Chrome, open `chrome://extensions`, turn on Developer mode, choose 
 
 **Signed out, every 6 hours, on GitHub Actions** (`.github/workflows/canary.yml`): searches a fixed list of queries, checks the hover buttons on result thumbnails and on the inline preview, adds a video to the queue, and turns on Newest First to check the results are in upload-time order.
 
-**Signed in, twice a week at random times, on the owner's PC** (`scripts/canary-signed-in.ps1`): home page and Subscriptions feed hover buttons, that Watch Later really adds the video (then removes it again), and the Subscriptions list view in time order. It uses a separate test Google account in its own browser profile, outside the repo. Its sign-in is never stored in the repo, in CI or in any file the scripts write.
+**Signed in, twice a week at random times, on the owner's PC** (`scripts/canary-signed-in.ps1`): home page and Subscriptions feed hover buttons, that Watch Later really adds the video (then removes it again), and the Subscriptions list view in time order with YouTube's Shorts row left at its own size. It uses a separate test Google account in its own browser profile, outside the repo. Its sign-in is never stored in the repo, in CI or in any file the scripts write.
 
 ```powershell
 powershell -File scripts\canary-signed-in.ps1 -Setup   # once: sign the test profile in by hand
@@ -92,8 +92,6 @@ powershell -File scripts\register-signed-in-task.ps1   # run it twice a week wit
 ```
 
 `register-signed-in-task.ps1` picks a new random time each week, once between Monday 08:00 and Wednesday 20:00 and once between Thursday 08:00 and Sunday 08:00. `-Remove` stops it.
-
-TODO(owner): create the test Google account, then run the setup line and the scheduler line above.
 
 **When a check fails**, `tests/canary/issues.mjs` uses the GitHub CLI:
 
